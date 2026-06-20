@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Skills You Learn Videos</title>
+<style>
+body { font-family: Arial; text-align: center; background:#f4f4f4; }
+.video-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+iframe { width: 400px; height: 225px; }
+button { padding: 10px 20px; margin: 20px; }
+</style>
+</head>
+
+<body>
+
+<h1>Skills You Learn - Tutorials</h1>
+
+<button onclick="history.back()">⬅ Back</button>
+
+<div class="video-container">
+<h1>Skills You Learn - Watch Tutorials</h1>
+<button onclick="history.back()">⬅ Back</button>
+
+<div class="video-container" id="videoGallery" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; padding: 20px;">
+    </div>
+
+<script>
+async function loadVideos() {
+    const gallery = document.getElementById('videoGallery');
+    gallery.innerHTML = "<h3>Loading videos from database...</h3>";
+
+    try {
+        const response = await fetch('/api/videos');
+        const videos = await response.json();
+
+        gallery.innerHTML = ""; // Clear the loading text
+
+        if (videos.length === 0) {
+            gallery.innerHTML = "<h3>No videos uploaded yet. Go to the Teach page to add one!</h3>";
+            return;
+        }
+
+        // Loop through the database results and create video players
+        videos.forEach(video => {
+            const videoCard = document.createElement('div');
+            videoCard.style.background = "white";
+            videoCard.style.padding = "10px";
+            videoCard.style.borderRadius = "8px";
+            videoCard.style.boxShadow = "0 4px 8px rgba(0,0,0,0.1)";
+
+            videoCard.innerHTML = `
+                <video width="400" height="225" controls>
+                    <source src="${video.filepath}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                <p style="margin-top: 10px; font-weight: bold; color: #1e3a8a;">Instructor: ${video.uploader}</p>
+            `;
+            gallery.appendChild(videoCard);
+        });
+    } catch (error) {
+        gallery.innerHTML = "<h3 style='color: red;'>Error loading videos. Is the server running?</h3>";
+        console.error(error);
+    }
+}
+
+// Automatically load the videos when this page is opened
+window.onload = loadVideos;
+</script>
+</div>
+
+</body>
+</html>                          

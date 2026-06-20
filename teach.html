@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Skills You Teach Videos</title>
+<style>
+body { font-family: Arial; text-align: center; background:#ffffff; }
+h1 { margin-top: 20px; }
+.video-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+iframe { width: 400px; height: 225px; }
+button { padding: 10px 20px; margin: 20px; }
+</style>
+</head>
+
+<body>
+
+<h1>Skills You Teach - Tutorials</h1>
+
+<button onclick="history.back()">⬅ Back</button>
+
+<div class="video-container">
+    <div class="video-container">
+
+<h1>Skills You Teach - Upload a Tutorial</h1>
+<button onclick="history.back()">⬅ Back</button>
+
+<div style="margin: 20px;">
+    <form id="uploadForm">
+        <input type="file" id="videoFile" accept="video/*" required>
+        <button type="submit" style="background:#2563eb; color:white; border:none; padding:10px; cursor:pointer;">Upload Video</button>
+    </form>
+    <h3 id="uploadStatus" style="margin-top: 15px;"></h3>
+</div>
+
+<script>
+document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); // Stop the page from refreshing
+    const statusText = document.getElementById('uploadStatus');
+    statusText.innerText = "Uploading to server... please wait.";
+
+    const fileInput = document.getElementById('videoFile');
+    const formData = new FormData();
+    formData.append('videoFile', fileInput.files[0]);
+    formData.append('username', localStorage.getItem('username') || 'Anonymous');
+
+    try {
+        const response = await fetch('/api/upload', {
+            method: 'POST',
+            body: formData
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            statusText.innerText = "✅ Upload successful!";
+            statusText.style.color = "green";
+            fileInput.value = ""; // Clear the input
+        } else {
+            statusText.innerText = "❌ Upload failed.";
+            statusText.style.color = "red";
+        }
+    } catch (error) {
+        statusText.innerText = "❌ Server error during upload.";
+        console.error(error);
+    }
+});
+</script>
+</div>
+
+</body>
+</html>

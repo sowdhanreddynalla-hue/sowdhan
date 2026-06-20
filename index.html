@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillBarter</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <h2>SkillBarter</h2>
+  <ul>
+    <li><a onclick="scrollToSection('hero')">Home</a></li>
+    <li><a onclick="scrollToSection('skills')">Skills</a></li>
+  </ul>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</nav>
+
+<section class="hero" id="hero">
+  <h1>Exchange Skills, Not Money</h1>
+  <p>Teach what you know. Learn what you love.</p>
+  <button onclick="openLogin()">Get Started</button>
+</section>
+
+<section class="dashboard" id="dashboard">
+  <h2>Your Dashboard</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>PROGRESS</h3>
+      <p>0%</p>
+    </div>
+    <div class="card">
+      <h3>Skills You Teach</h3>
+      <p id="teachSkills">Photoshop, Coding</p>
+      <button onclick="editSkills('teachSkills')">Edit</button>
+      <button onclick="location.href='teach.html'">Upload Videos</button>
+    </div>
+    <div class="card">
+      <h3>Skills You Learn</h3>
+      <p id="learnSkills">Guitar, Public Speaking</p>
+      <button onclick="editSkills('learnSkills')">Edit</button>
+      <button onclick="location.href='learn.html'">Watch Videos</button>
+    </div>
+  </div>
+</section>
+
+<section class="skills" id="skills">
+  <h2>Popular Skills</h2>
+  <div class="skill-list">
+    <span>Web Development</span>
+    <span>Graphic Design</span>
+    <span>Music</span>
+    <span>Photography</span>
+    <span>Languages</span>
+  </div>
+</section>
+
+<div class="modal" id="loginModal">
+  <div class="modal-content">
+    
+    <div id="loginView">
+      <h3>Login</h3>
+      <input type="text" id="loginUsername" placeholder="Username">
+      <input type="password" id="loginPassword" placeholder="Password">
+      <br>
+      <button class="login-btn" onclick="login()">Login</button>
+      <button class="cancel-btn" onclick="closeLogin()">Cancel</button>
+      <p style="margin-top: 15px; font-size: 14px;">
+        Don't have an account? <a style="color: #2563eb; cursor: pointer; text-decoration: underline;" onclick="toggleView('register')">Register</a>
+      </p>
+    </div>
+
+    <div id="registerView" style="display: none;">
+      <h3>Register</h3>
+      <input type="text" id="regName" placeholder="Username">
+      <input type="email" id="regEmail" placeholder="Email Address">
+      <input type="password" id="regPassword" placeholder="Password">
+      <br>
+      <button class="login-btn" style="background: #10b981;" onclick="register()">Register</button>
+      <button class="cancel-btn" onclick="closeLogin()">Cancel</button>
+      <p style="margin-top: 15px; font-size: 14px;">
+        Already have an account? <a style="color: #2563eb; cursor: pointer; text-decoration: underline;" onclick="toggleView('login')">Login</a>
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// UI Functions
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+}
+
+// Toggles between Login and Register screens
+function toggleView(view) {
+  if (view === 'register') {
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('registerView').style.display = 'block';
+  } else {
+    document.getElementById('registerView').style.display = 'none';
+    document.getElementById('loginView').style.display = 'block';
+  }
+}
+
+function openLogin() {
+  document.getElementById("loginModal").style.display = "flex";
+  toggleView('login'); // Always open on login screen
+}
+
+function closeLogin() {
+  document.getElementById("loginModal").style.display = "none";
+}
+
+function showHome() {
+  const user = localStorage.getItem("username");
+  if (user) {
+    document.getElementById("hero").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+    document.getElementById("skills").style.display = "none";
+  }
+}
+
+function logout() {
+  localStorage.clear();
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("hero").style.display = "flex";
+  document.getElementById("skills").style.display = "block";
+}
+
+// Database Login Function
+async function login() {
+  const username = document.getElementById("loginUsername").value;
+  const password = document.getElementById("loginPassword").value;
+
+  if (username === "" || password === "") {
+    alert("Please enter username and password!");
+    return;
+  }
+
+  try {
+    const response = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await response.json();
+
+    if (data.success) {
+      localStorage.setItem("username", data.username);
+      localStorage.setItem("isLoggedIn", "true");
+      closeLogin();
+      showHome();
+    } else {
+      alert(data.message || "Invalid credentials.");
+    }
+  } catch (error) {
+    console.error("Login failed:", error);
+    alert("Cannot connect to server. Is the server running in VS Code?");
+  }
+}
+
+// Database Register Function
+async function register() {
+  const username = document.getElementById("regName").value;
+  const email = document.getElementById("regEmail").value;
+  const password = document.getElementById("regPassword").value;
+
+  if (username === "" || email === "" || password === "") {
+    alert("Please fill out all fields to register!");
+    return;
+  }
+
+  try {
+    const response = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, password })
+    });
+    const data = await response.json();
+
+    if (data.success) {
+      alert("Registration successful! Welcome to SkillBarter.");
+      localStorage.setItem("username", data.username);
+      localStorage.setItem("isLoggedIn", "true");
+      closeLogin();
+      showHome();
+    } else {
+      alert(data.message); 
+    }
+  } catch (error) {
+    console.error("Registration failed:", error);
+    alert("Cannot connect to server. Is the server running in VS Code?");
+  }
+}
+
+// Auto login on page load
+window.onload = function () {
+  if (localStorage.getItem("isLoggedIn") === "true") {
+    showHome();
+  }
+};
+</script>
+
+<footer>
+  © 2026 SkillBarter
+</footer>
+
+</body>
+</html>
